@@ -18,10 +18,10 @@ function GitHubIcon({ className }: { className?: string }) {
 
 export function Navbar() {
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-950/85">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/80 backdrop-blur-xl dark:border-slate-800/80 dark:bg-[#060b14]/80">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <a href="#inicio" className="group flex items-center gap-3">
-          <div className="relative h-9 w-9 overflow-hidden rounded-full ring-2 ring-slate-200 transition group-hover:ring-indigo-500 dark:ring-slate-700 dark:group-hover:ring-indigo-400">
+          <div className="relative h-9 w-9 overflow-hidden rounded-full ring-2 ring-cyan-500/30 transition group-hover:ring-cyan-500 dark:ring-cyan-400/30 dark:group-hover:ring-cyan-400">
             <Image
               src={AUTHOR.avatarUrl}
               alt={AUTHOR.name}
@@ -32,7 +32,7 @@ export function Navbar() {
           </div>
           <div className="leading-tight">
             <span className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-white">
-              <GraduationCap className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+              <GraduationCap className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
               {AUTHOR.name}
             </span>
             <span className="block font-mono text-xs text-slate-500 dark:text-slate-400">
@@ -41,22 +41,22 @@ export function Navbar() {
           </div>
         </a>
 
-        <nav className="hidden items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300 md:flex">
+        <nav className="hidden items-center gap-1 rounded-full border border-slate-200/80 bg-slate-50/80 p-1 text-xs font-medium text-slate-600 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-300 md:flex">
           <a
             href="#inicio"
-            className="transition hover:text-slate-900 dark:hover:text-white"
+            className="rounded-full px-3.5 py-1.5 transition hover:bg-white hover:text-cyan-700 hover:shadow-2xs dark:hover:bg-slate-800 dark:hover:text-cyan-300"
           >
             Visão Geral
           </a>
           <a
             href="#disciplinas"
-            className="transition hover:text-slate-900 dark:hover:text-white"
+            className="rounded-full px-3.5 py-1.5 transition hover:bg-white hover:text-cyan-700 hover:shadow-2xs dark:hover:bg-slate-800 dark:hover:text-cyan-300"
           >
             Disciplinas
           </a>
           <a
             href="#estatisticas"
-            className="transition hover:text-slate-900 dark:hover:text-white"
+            className="rounded-full px-3.5 py-1.5 transition hover:bg-white hover:text-cyan-700 hover:shadow-2xs dark:hover:bg-slate-800 dark:hover:text-cyan-300"
           >
             Linguagens & Linha do Tempo
           </a>
@@ -68,10 +68,10 @@ export function Navbar() {
             href={AUTHOR.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-800 dark:hover:text-white sm:text-sm"
+            className="inline-flex h-8.5 items-center gap-2 rounded-xl border border-slate-200/90 bg-white px-3 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-cyan-300 hover:bg-cyan-50/50 hover:text-cyan-800 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-cyan-500/50 dark:hover:bg-cyan-950/40 dark:hover:text-cyan-200 sm:px-3.5"
           >
             <GitHubIcon className="h-4 w-4" />
-            <span>GitHub</span>
+            <span className="hidden sm:inline">GitHub</span>
           </a>
         </div>
       </div>

@@ -49,9 +49,9 @@ export const CATEGORIES: CategoryInfo[] = [
     shortLabel: "Fundamentos",
     description:
       "Bases da programação imperativa, estruturada, orientada a objetos, funcional e estudo de linguagens.",
-    accentClass: "from-blue-500 to-indigo-600",
+    accentClass: "from-cyan-500 to-sky-600",
     badgeClass:
-      "bg-blue-50 text-blue-700 ring-blue-600/20 dark:bg-blue-500/15 dark:text-blue-300 dark:ring-blue-400/25",
+      "bg-cyan-50 text-cyan-700 ring-cyan-600/20 dark:bg-cyan-500/15 dark:text-cyan-300 dark:ring-cyan-400/25",
   },
   {
     id: "teoria-dados",
@@ -60,9 +60,9 @@ export const CATEGORIES: CategoryInfo[] = [
     shortLabel: "Dados & Teoria",
     description:
       "Algoritmos, estruturas de dados, lógica matemática, autômatos, compiladores e arquitetura de computadores.",
-    accentClass: "from-violet-500 to-purple-600",
+    accentClass: "from-teal-500 to-cyan-600",
     badgeClass:
-      "bg-violet-50 text-violet-700 ring-violet-600/20 dark:bg-violet-500/15 dark:text-violet-300 dark:ring-violet-400/25",
+      "bg-teal-50 text-teal-700 ring-teal-600/20 dark:bg-teal-500/15 dark:text-teal-300 dark:ring-teal-400/25",
   },
   {
     id: "web-mobile-ihc",
@@ -82,9 +82,9 @@ export const CATEGORIES: CategoryInfo[] = [
     shortLabel: "Projetos & Sistemas",
     description:
       "Projetos práticos multidisciplinares, prototipação de sistemas e sistemas multimídia.",
-    accentClass: "from-amber-500 to-orange-600",
+    accentClass: "from-sky-500 to-emerald-500",
     badgeClass:
-      "bg-amber-50 text-amber-700 ring-amber-600/20 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-400/25",
+      "bg-sky-50 text-sky-700 ring-sky-600/20 dark:bg-sky-500/15 dark:text-sky-300 dark:ring-sky-400/25",
   },
 ];
 

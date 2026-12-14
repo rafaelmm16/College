@@ -3,10 +3,10 @@ import { AUTHOR } from "@/data/disciplines";
 
 export function Footer() {
   return (
-    <footer className="border-t border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950">
+    <footer className="border-t border-slate-200/80 bg-[#f4f8fb] dark:border-slate-800/80 dark:bg-[#060b14]">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-center sm:flex-row sm:px-6 sm:text-left lg:px-8">
         <div className="flex items-center gap-2.5 text-sm text-slate-600 dark:text-slate-400">
-          <GraduationCap className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+          <GraduationCap className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
           <span>
             <strong className="font-semibold text-slate-900 dark:text-white">
               {AUTHOR.name}
@@ -22,7 +22,7 @@ export function Footer() {
             href={AUTHOR.repoUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 font-medium text-slate-700 transition hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400"
+            className="inline-flex items-center gap-1.5 font-medium text-slate-700 transition hover:text-cyan-700 dark:text-slate-300 dark:hover:text-cyan-300"
           >
             <FolderGit2 className="h-3.5 w-3.5" />
             Código fonte

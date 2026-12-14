@@ -42,11 +42,16 @@ function DisciplineCard({
   const langColor = LANGUAGE_COLORS[discipline.language] ?? "#64748b";
 
   return (
-    <article className="group flex h-full flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900/80 dark:hover:border-indigo-500/60 dark:hover:shadow-indigo-950/30">
-      <div>
+    <article className="group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-cyan-400/70 hover:shadow-lg hover:shadow-cyan-950/5 dark:border-slate-800/90 dark:bg-[#0b1322] dark:hover:border-cyan-500/50 dark:hover:shadow-cyan-950/40">
+      {/* Top category accent strip */}
+      <div
+        className={`pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r opacity-75 transition-opacity group-hover:opacity-100 ${category.accentClass}`}
+      />
+
+      <div className="pt-1">
         <div className="flex items-start justify-between gap-3">
           <span
-            className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset ${category.badgeClass}`}
+            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${category.badgeClass}`}
           >
             {category.shortLabel}
           </span>
@@ -64,7 +69,7 @@ function DisciplineCard({
           </div>
         </div>
 
-        <h3 className="mt-4 text-lg font-semibold leading-snug text-slate-900 transition group-hover:text-indigo-700 dark:text-white dark:group-hover:text-indigo-400">
+        <h3 className="mt-4 text-lg font-semibold leading-snug text-slate-900 transition group-hover:text-cyan-700 dark:text-white dark:group-hover:text-cyan-300">
           <button
             type="button"
             onClick={() => onPreview(discipline)}
@@ -75,7 +80,7 @@ function DisciplineCard({
         </h3>
 
         <p
-          className="mt-1 truncate font-mono text-xs text-slate-400 dark:text-slate-500"
+          className="mt-1 truncate font-mono text-[11px] text-slate-400 dark:text-slate-500"
           title={discipline.folderPath}
         >
           {discipline.folderPath}
@@ -86,28 +91,32 @@ function DisciplineCard({
         </p>
 
         {preview && preview.totalFiles > 0 && (
-          <div className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 font-mono text-[11px] text-slate-500 dark:border-slate-800 dark:bg-slate-950/70 dark:text-slate-400">
-            <FileCode2 className="h-3.5 w-3.5 text-indigo-500 dark:text-indigo-400" />
-            <span>
+          <button
+            type="button"
+            onClick={() => onPreview(discipline)}
+            className="mt-3.5 inline-flex max-w-full items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50/90 px-2.5 py-1 font-mono text-[11px] text-slate-500 transition hover:border-cyan-300 hover:bg-cyan-50/60 hover:text-cyan-800 dark:border-slate-800 dark:bg-slate-950/70 dark:text-slate-400 dark:hover:border-cyan-500/40 dark:hover:bg-cyan-950/40 dark:hover:text-cyan-200"
+          >
+            <FileCode2 className="h-3.5 w-3.5 shrink-0 text-cyan-600 dark:text-cyan-400" />
+            <span className="shrink-0">
               {preview.totalFiles}{" "}
               {preview.totalFiles === 1 ? "arquivo" : "arquivos"}
             </span>
             {preview.codeSnippet && (
               <>
                 <span className="text-slate-300 dark:text-slate-700">•</span>
-                <span className="max-w-[140px] truncate text-slate-600 dark:text-slate-300">
+                <span className="truncate text-slate-600 dark:text-slate-300">
                   {preview.codeSnippet.filePath.split("/").pop()}
                 </span>
               </>
             )}
-          </div>
+          </button>
         )}
 
         <div className="mt-4 flex flex-wrap gap-1.5">
           {discipline.topics.map((topic) => (
             <span
               key={topic}
-              className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+              className="rounded-md bg-slate-100/90 px-2 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-slate-800/80 dark:text-slate-300"
             >
               #{topic}
             </span>
@@ -115,7 +124,7 @@ function DisciplineCard({
         </div>
       </div>
 
-      <div className="mt-5 flex items-center justify-between gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
+      <div className="mt-5 flex items-center justify-between gap-2 border-t border-slate-100 pt-4 dark:border-slate-800/80">
         <span className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
           <span
             className="h-2.5 w-2.5 rounded-full ring-2 ring-slate-100 dark:ring-slate-800"
@@ -128,7 +137,7 @@ function DisciplineCard({
           <button
             type="button"
             onClick={() => onPreview(discipline)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-indigo-500/60 dark:hover:bg-indigo-500/15 dark:hover:text-indigo-300"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-200/90 bg-cyan-50/70 px-2.5 py-1.5 text-xs font-semibold text-cyan-800 transition hover:border-cyan-300 hover:bg-cyan-100/80 dark:border-cyan-500/30 dark:bg-cyan-500/10 dark:text-cyan-300 dark:hover:border-cyan-400/50 dark:hover:bg-cyan-500/20"
           >
             <Eye className="h-3.5 w-3.5" />
             Pré-visualizar
@@ -138,7 +147,7 @@ function DisciplineCard({
             href={discipline.repoUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-600 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-cyan-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-cyan-600"
             title="Ver código no GitHub"
           >
             <FolderGit2 className="h-3.5 w-3.5" />
@@ -258,7 +267,7 @@ export function DisciplineCatalog({ previews }: DisciplineCatalogProps) {
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span className="font-mono text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+          <span className="font-mono text-xs font-semibold uppercase tracking-wider text-cyan-700 dark:text-cyan-400">
             Catálogo Completo
           </span>
           <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-3xl">
@@ -270,13 +279,13 @@ export function DisciplineCatalog({ previews }: DisciplineCatalogProps) {
           </p>
         </div>
 
-        <div className="inline-flex self-start items-center rounded-xl border border-slate-200 bg-white p-1 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:self-auto">
+        <div className="inline-flex self-start items-center rounded-xl border border-slate-200/90 bg-white p-1 shadow-xs dark:border-slate-800 dark:bg-[#0b1322] sm:self-auto">
           <button
             type="button"
             onClick={() => setViewMode("grouped")}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
               viewMode === "grouped"
-                ? "bg-slate-900 text-white dark:bg-indigo-600"
+                ? "bg-gradient-to-r from-cyan-600 to-teal-600 text-white shadow-2xs"
                 : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
             }`}
           >
@@ -288,7 +297,7 @@ export function DisciplineCatalog({ previews }: DisciplineCatalogProps) {
             onClick={() => setViewMode("grid")}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
               viewMode === "grid"
-                ? "bg-slate-900 text-white dark:bg-indigo-600"
+                ? "bg-gradient-to-r from-cyan-600 to-teal-600 text-white shadow-2xs"
                 : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
             }`}
           >
@@ -299,7 +308,7 @@ export function DisciplineCatalog({ previews }: DisciplineCatalogProps) {
       </div>
 
       {/* Filter Bar */}
-      <div className="mt-8 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900/80 sm:p-5">
+      <div className="mt-8 rounded-2xl border border-slate-200/90 bg-white/95 p-4 shadow-xs backdrop-blur-sm dark:border-slate-800 dark:bg-[#0b1322]/90 sm:p-5">
         <div className="flex flex-col gap-3 md:flex-row md:items-center">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
@@ -309,7 +318,7 @@ export function DisciplineCatalog({ previews }: DisciplineCatalogProps) {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar disciplina, repositório, linguagem ou tema..."
               aria-label="Buscar disciplinas"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pr-9 pl-10 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:bg-slate-950"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/90 py-2.5 pr-9 pl-10 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-cyan-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500/20 dark:border-slate-800 dark:bg-[#060b14] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-cyan-400 dark:focus:bg-[#060b14]"
             />
             {search && (
               <button
@@ -328,7 +337,7 @@ export function DisciplineCatalog({ previews }: DisciplineCatalogProps) {
               value={selectedLanguage}
               onChange={(e) => setSelectedLanguage(e.target.value)}
               aria-label="Filtrar por linguagem"
-              className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:focus:border-indigo-400"
+              className="rounded-xl border border-slate-200 bg-slate-50/90 px-3.5 py-2.5 text-sm font-medium text-slate-700 transition focus:border-cyan-500 focus:bg-white focus:outline-none dark:border-slate-800 dark:bg-[#060b14] dark:text-slate-200 dark:focus:border-cyan-400"
             >
               <option value="all">Todas as linguagens</option>
               {languages.map((lang) => (
@@ -342,7 +351,7 @@ export function DisciplineCatalog({ previews }: DisciplineCatalogProps) {
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
               aria-label="Ordenar disciplinas"
-              className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:focus:border-indigo-400"
+              className="rounded-xl border border-slate-200 bg-slate-50/90 px-3.5 py-2.5 text-sm font-medium text-slate-700 transition focus:border-cyan-500 focus:bg-white focus:outline-none dark:border-slate-800 dark:bg-[#060b14] dark:text-slate-200 dark:focus:border-cyan-400"
             >
               <option value="recent">Mais recentes</option>
               <option value="oldest">Mais antigas</option>
@@ -358,8 +367,8 @@ export function DisciplineCatalog({ previews }: DisciplineCatalogProps) {
             onClick={() => setSelectedCategory("all")}
             className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
               selectedCategory === "all"
-                ? "bg-slate-900 text-white shadow-xs dark:bg-white dark:text-slate-950"
-                : "bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
+                ? "bg-slate-900 text-white shadow-xs dark:bg-cyan-400 dark:text-slate-950"
+                : "bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
             }`}
           >
             Todas ({DISCIPLINES.length})
@@ -377,8 +386,8 @@ export function DisciplineCatalog({ previews }: DisciplineCatalogProps) {
                 onClick={() => setSelectedCategory(category.id)}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                   isActive
-                    ? "bg-indigo-600 text-white shadow-xs dark:bg-indigo-500"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
+                    ? "bg-gradient-to-r from-cyan-600 to-teal-600 text-white shadow-xs"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
                 }`}
               >
                 {category.label} ({count})
@@ -390,7 +399,7 @@ export function DisciplineCatalog({ previews }: DisciplineCatalogProps) {
             <button
               type="button"
               onClick={resetFilters}
-              className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300"
+              className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-cyan-700 hover:text-cyan-900 dark:text-cyan-400 dark:hover:text-cyan-300"
             >
               <X className="h-3.5 w-3.5" />
               Limpar filtros
@@ -412,7 +421,7 @@ export function DisciplineCatalog({ previews }: DisciplineCatalogProps) {
 
       {/* Results */}
       {filteredDisciplines.length === 0 ? (
-        <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center dark:border-slate-700 dark:bg-slate-900/50">
+        <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center dark:border-slate-800 dark:bg-[#0b1322]/60">
           <p className="text-base font-semibold text-slate-900 dark:text-white">
             Nenhuma disciplina encontrada
           </p>
@@ -422,7 +431,7 @@ export function DisciplineCatalog({ previews }: DisciplineCatalogProps) {
           <button
             type="button"
             onClick={resetFilters}
-            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-indigo-600 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-600 to-teal-600 px-4 py-2 text-xs font-semibold text-white transition hover:from-cyan-500 hover:to-teal-500"
           >
             Mostrar todas as disciplinas
           </button>
@@ -448,7 +457,7 @@ export function DisciplineCatalog({ previews }: DisciplineCatalogProps) {
 
             return (
               <div key={category.id}>
-                <div className="mb-5 flex flex-col gap-1 border-b border-slate-200 pb-3 dark:border-slate-800 sm:flex-row sm:items-end sm:justify-between">
+                <div className="mb-5 flex flex-col gap-1 border-b border-slate-200/90 pb-3 dark:border-slate-800/90 sm:flex-row sm:items-end sm:justify-between">
                   <div>
                     <div className="flex items-center gap-2.5">
                       <span
@@ -457,7 +466,7 @@ export function DisciplineCatalog({ previews }: DisciplineCatalogProps) {
                       <h3 className="text-xl font-bold text-slate-900 dark:text-white">
                         {category.label}
                       </h3>
-                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                      <span className="rounded-full bg-cyan-50 px-2.5 py-0.5 font-mono text-xs font-semibold text-cyan-800 ring-1 ring-cyan-600/15 dark:bg-cyan-500/15 dark:text-cyan-300 dark:ring-cyan-400/20">
                         {items.length}
                       </span>
                     </div>
