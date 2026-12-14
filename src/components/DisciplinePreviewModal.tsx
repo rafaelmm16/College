@@ -455,7 +455,7 @@ export function DisciplinePreviewModal({
                 onClick={() => setActiveTab("readme")}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                   activeTab === "readme"
-                    ? "bg-gradient-to-r from-cyan-600 to-teal-600 text-white"
+                    ? "bg-linear-to-r from-cyan-600 to-teal-600 text-white"
                     : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                 }`}
               >
@@ -468,7 +468,7 @@ export function DisciplinePreviewModal({
                 onClick={() => setActiveTab("files")}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                   activeTab === "files"
-                    ? "bg-gradient-to-r from-cyan-600 to-teal-600 text-white"
+                    ? "bg-linear-to-r from-cyan-600 to-teal-600 text-white"
                     : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                 }`}
               >
@@ -491,7 +491,7 @@ export function DisciplinePreviewModal({
                   onClick={() => setActiveTab("code")}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                     activeTab === "code"
-                      ? "bg-gradient-to-r from-cyan-600 to-teal-600 text-white"
+                      ? "bg-linear-to-r from-cyan-600 to-teal-600 text-white"
                       : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                   }`}
                 >
@@ -685,7 +685,7 @@ export function DisciplinePreviewModal({
                         }`}
                       >
                         <FileCode2 className="h-3 w-3 shrink-0" />
-                        <span className="max-w-[160px] truncate">{shortName}</span>
+                        <span className="max-w-40 truncate">{shortName}</span>
                       </button>
                     );
                   })}
@@ -837,7 +837,7 @@ export function DisciplinePreviewModal({
             href={discipline.repoUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-teal-600 px-4 py-2 text-xs font-semibold text-white transition hover:from-cyan-500 hover:to-teal-500"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-linear-to-r from-cyan-600 to-teal-600 px-4 py-2 text-xs font-semibold text-white transition hover:from-cyan-500 hover:to-teal-500"
           >
             <FolderGit2 className="h-3.5 w-3.5" />
             Abrir no GitHub

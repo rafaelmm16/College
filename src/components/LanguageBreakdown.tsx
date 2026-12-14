@@ -138,7 +138,7 @@ export function LanguageBreakdown({
                   key={year}
                   className="relative flex gap-4 border-l-2 border-cyan-200/90 pl-5 dark:border-cyan-500/30"
                 >
-                  <span className="absolute top-1.5 -left-[5px] h-2 w-2 rounded-full bg-gradient-to-r from-cyan-500 to-emerald-500 ring-4 ring-slate-50 dark:ring-[#0b1322]" />
+                  <span className="absolute top-1.5 -left-1.25 h-2 w-2 rounded-full bg-linear-to-r from-cyan-500 to-emerald-500 ring-4 ring-slate-50 dark:ring-[#0b1322]" />
                   <span className="w-11 shrink-0 font-mono text-sm font-bold text-cyan-700 dark:text-cyan-300">
                     {year}
                   </span>

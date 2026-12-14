@@ -46,7 +46,7 @@ function DisciplineCard({
     <article className="group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-cyan-400/70 hover:shadow-lg hover:shadow-cyan-950/5 dark:border-slate-800/90 dark:bg-[#0b1322] dark:hover:border-cyan-500/50 dark:hover:shadow-cyan-950/40">
       {/* Top category accent strip */}
       <div
-        className={`pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r opacity-75 transition-opacity group-hover:opacity-100 ${category.accentClass}`}
+        className={`pointer-events-none absolute inset-x-0 top-0 h-1 bg-linear-to-r opacity-75 transition-opacity group-hover:opacity-100 ${category.accentClass}`}
       />
 
       <div className="pt-1">
@@ -306,7 +306,7 @@ export function DisciplineCatalog({
             onClick={() => setViewMode("grouped")}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
               viewMode === "grouped"
-                ? "bg-gradient-to-r from-cyan-600 to-teal-600 text-white shadow-2xs"
+                ? "bg-linear-to-r from-cyan-600 to-teal-600 text-white shadow-2xs"
                 : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
             }`}
           >
@@ -318,7 +318,7 @@ export function DisciplineCatalog({
             onClick={() => setViewMode("grid")}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
               viewMode === "grid"
-                ? "bg-gradient-to-r from-cyan-600 to-teal-600 text-white shadow-2xs"
+                ? "bg-linear-to-r from-cyan-600 to-teal-600 text-white shadow-2xs"
                 : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
             }`}
           >
@@ -407,7 +407,7 @@ export function DisciplineCatalog({
                 onClick={() => setSelectedCategory(category.id)}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                   isActive
-                    ? "bg-gradient-to-r from-cyan-600 to-teal-600 text-white shadow-xs"
+                    ? "bg-linear-to-r from-cyan-600 to-teal-600 text-white shadow-xs"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
                 }`}
               >
@@ -452,7 +452,7 @@ export function DisciplineCatalog({
           <button
             type="button"
             onClick={resetFilters}
-            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-600 to-teal-600 px-4 py-2 text-xs font-semibold text-white transition hover:from-cyan-500 hover:to-teal-500"
+            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-linear-to-r from-cyan-600 to-teal-600 px-4 py-2 text-xs font-semibold text-white transition hover:from-cyan-500 hover:to-teal-500"
           >
             Mostrar todas as disciplinas
           </button>
@@ -482,7 +482,7 @@ export function DisciplineCatalog({
                   <div>
                     <div className="flex items-center gap-2.5">
                       <span
-                        className={`h-3 w-3 rounded-full bg-gradient-to-r ${category.accentClass}`}
+                        className={`h-3 w-3 rounded-full bg-linear-to-r ${category.accentClass}`}
                       />
                       <h3 className="text-xl font-bold text-slate-900 dark:text-white">
                         {category.label}

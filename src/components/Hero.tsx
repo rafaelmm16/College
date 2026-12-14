@@ -31,7 +31,7 @@ export function Hero({ onSelectLanguage }: HeroProps) {
       id="inicio"
       className="bg-tech-glow relative overflow-hidden border-b border-slate-200/80 bg-white dark:border-slate-800/80 dark:bg-[#060b14]"
     >
-      <div className="bg-grid-pattern pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,white,transparent)]" />
+      <div className="bg-grid-pattern pointer-events-none absolute inset-0 mask-[linear-gradient(to_bottom,white,transparent)]" />
 
       <div className="relative mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
@@ -54,7 +54,7 @@ export function Hero({ onSelectLanguage }: HeroProps) {
 
             <h1 className="text-3xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-5xl sm:leading-[1.1]">
               Disciplinas e Projetos da{" "}
-              <span className="bg-gradient-to-r from-cyan-600 via-teal-500 to-emerald-500 bg-clip-text text-transparent dark:from-cyan-300 dark:via-teal-300 dark:to-emerald-300">
+              <span className="bg-linear-to-r from-cyan-600 via-teal-500 to-emerald-500 bg-clip-text text-transparent dark:from-cyan-300 dark:via-teal-300 dark:to-emerald-300">
                 Graduação
               </span>
             </h1>
@@ -69,7 +69,7 @@ export function Hero({ onSelectLanguage }: HeroProps) {
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <a
                 href="#disciplinas"
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-600 to-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-sm shadow-cyan-600/20 transition hover:from-cyan-500 hover:to-teal-500 dark:shadow-cyan-500/15"
+                className="inline-flex items-center gap-2 rounded-xl bg-linear-to-r from-cyan-600 to-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-sm shadow-cyan-600/20 transition hover:from-cyan-500 hover:to-teal-500 dark:shadow-cyan-500/15"
               >
                 Explorar disciplinas
                 <ArrowDown className="h-4 w-4" />
@@ -86,7 +86,7 @@ export function Hero({ onSelectLanguage }: HeroProps) {
           {/* Right Column: Bento Metrics Grid */}
           <div className="grid grid-cols-2 gap-3.5 lg:col-span-5">
             {/* Highlight Tile */}
-            <div className="col-span-2 rounded-2xl border border-cyan-200/70 bg-gradient-to-br from-cyan-50/90 via-white to-emerald-50/60 p-5 shadow-xs dark:border-cyan-500/20 dark:from-cyan-950/40 dark:via-[#0b1322] dark:to-emerald-950/30">
+            <div className="col-span-2 rounded-2xl border border-cyan-200/70 bg-linear-to-br from-cyan-50/90 via-white to-emerald-50/60 p-5 shadow-xs dark:border-cyan-500/20 dark:from-cyan-950/40 dark:via-[#0b1322] dark:to-emerald-950/30">
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-cyan-800 dark:text-cyan-300">
                   <Sparkles className="h-3.5 w-3.5" />
