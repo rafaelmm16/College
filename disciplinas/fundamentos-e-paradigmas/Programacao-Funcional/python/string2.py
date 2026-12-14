@@ -1,2 +1,0 @@
-fruta="banana"
-list(fruta)

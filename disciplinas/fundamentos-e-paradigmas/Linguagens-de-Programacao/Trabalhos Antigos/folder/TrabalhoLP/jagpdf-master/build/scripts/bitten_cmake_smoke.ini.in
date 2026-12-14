@@ -1,4 +1,0 @@
-[jag]
-build-type = cmake_smoke
-srcdir = @CMAKE_SOURCE_DIR@
-
