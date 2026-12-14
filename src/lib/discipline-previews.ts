@@ -7,6 +7,7 @@ export interface PreviewFileEntry {
   type: "dir" | "file";
   size?: string;
   githubUrl: string;
+  previewFilePath?: string;
 }
 
 export interface CodeSnippetPreview {
@@ -18,12 +19,19 @@ export interface CodeSnippetPreview {
   githubUrl: string;
 }
 
+export interface PreviewImage {
+  filePath: string;
+  caption: string;
+  url: string;
+}
+
 export interface DisciplinePreviewData {
   readmeMarkdown: string;
   entries: PreviewFileEntry[];
   totalFiles: number;
   totalFolders: number;
-  codeSnippet: CodeSnippetPreview | null;
+  codeSnippets: CodeSnippetPreview[];
+  images: PreviewImage[];
 }
 
 const IGNORED_DIRS = new Set([
@@ -74,6 +82,8 @@ const ALL_CODE_EXTENSIONS = new Set([
   ".gd",
 ]);
 
+const IMAGE_EXTENSIONS = new Set([".png", ".jpg", ".jpeg", ".gif", ".webp"]);
+
 const RAW_GITHUB_BASE = `https://raw.githubusercontent.com/${AUTHOR.username}/College/main`;
 const BLOB_GITHUB_BASE = `${AUTHOR.repoUrl}/blob/main`;
 const TREE_GITHUB_BASE = `${AUTHOR.repoUrl}/tree/main`;
@@ -92,10 +102,17 @@ function formatBytes(bytes: number): string {
   return `${(kb / 1024).toFixed(1)} MB`;
 }
 
+function formatImageCaption(filePath: string): string {
+  const base = path.basename(filePath, path.extname(filePath));
+  return base
+    .replace(/[-_]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function cleanReadmeMarkdown(raw: string, folderPath: string): string {
   const lines = raw.replace(/\r\n/g, "\n").split("\n");
 
-  // Strip the top monorepo back-link line if present
   let startIndex = 0;
   while (startIndex < lines.length && lines[startIndex].trim() === "") {
     startIndex++;
@@ -112,7 +129,6 @@ function cleanReadmeMarkdown(raw: string, folderPath: string): string {
 
   const cleaned = lines.slice(startIndex).join("\n").trim();
 
-  // Rewrite relative markdown images ![alt](./file.png) -> GitHub raw URL
   return cleaned.replace(
     /!\[([^\]]*)\]\((?!https?:\/\/|data:)([^)]+)\)/g,
     (_match, alt: string, imgPath: string) => {
@@ -152,10 +168,11 @@ function countTreeStats(dirPath: string): { files: number; folders: number } {
   return { files, folders };
 }
 
-function findBestCodeFile(
+function findTopCodeFiles(
   rootDir: string,
-  preferredLanguage: string
-): { fullPath: string; relPath: string } | null {
+  preferredLanguage: string,
+  maxFiles = 4
+): Array<{ fullPath: string; relPath: string }> {
   const preferredExts = LANGUAGE_EXTENSIONS[preferredLanguage] ?? [];
   const candidates: Array<{
     fullPath: string;
@@ -164,7 +181,7 @@ function findBestCodeFile(
   }> = [];
 
   const walk = (current: string, relBase: string, depth: number) => {
-    if (depth > 5 || candidates.length >= 60) return;
+    if (depth > 5 || candidates.length >= 80) return;
 
     let items: fs.Dirent[];
     try {
@@ -207,9 +224,8 @@ function findBestCodeFile(
         if (extIdx !== -1) {
           score += 50 - extIdx * 5;
         }
-        // Prefer shallower files
         score -= depth * 6;
-        // Prefer entry-point-like names
+
         const lower = item.name.toLowerCase();
         if (
           lower.startsWith("main.") ||
@@ -220,7 +236,6 @@ function findBestCodeFile(
         ) {
           score += 18;
         }
-        // Prefer medium-sized readable files (400B - 12KB)
         if (size >= 400 && size <= 12_000) {
           score += 10;
         }
@@ -231,40 +246,132 @@ function findBestCodeFile(
   };
 
   walk(rootDir, "", 0);
-  if (candidates.length === 0) return null;
-
   candidates.sort((a, b) => b.score - a.score || a.relPath.localeCompare(b.relPath));
-  return { fullPath: candidates[0].fullPath, relPath: candidates[0].relPath };
+
+  return candidates.slice(0, maxFiles).map(({ fullPath, relPath }) => ({
+    fullPath,
+    relPath,
+  }));
 }
 
-function buildCodeSnippet(
+function buildCodeSnippets(
   discipline: Discipline,
   rootDir: string
-): CodeSnippetPreview | null {
-  const best = findBestCodeFile(rootDir, discipline.language);
-  if (!best) return null;
+): CodeSnippetPreview[] {
+  const bestFiles = findTopCodeFiles(rootDir, discipline.language, 4);
+  const snippets: CodeSnippetPreview[] = [];
 
-  try {
-    const raw = fs.readFileSync(best.fullPath, "utf8");
-    const allLines = raw.replace(/\r\n/g, "\n").split("\n");
-    const maxLines = 45;
-    const truncated = allLines.length > maxLines;
-    const code = allLines.slice(0, maxLines).join("\n").trimEnd();
+  for (const file of bestFiles) {
+    try {
+      const raw = fs.readFileSync(file.fullPath, "utf8");
+      const allLines = raw.replace(/\r\n/g, "\n").split("\n");
+      const maxLines = 55;
+      const truncated = allLines.length > maxLines;
+      const code = allLines.slice(0, maxLines).join("\n").trimEnd();
 
-    const ext = path.extname(best.relPath).replace(".", "").toLowerCase();
-    const encoded = encodePathSegments(`${discipline.folderPath}/${best.relPath}`);
+      const ext = path.extname(file.relPath).replace(".", "").toLowerCase();
+      const encoded = encodePathSegments(`${discipline.folderPath}/${file.relPath}`);
 
-    return {
-      filePath: best.relPath,
-      language: ext || discipline.language.toLowerCase(),
-      code,
-      totalLines: allLines.length,
-      truncated,
-      githubUrl: `${BLOB_GITHUB_BASE}/${encoded}`,
-    };
-  } catch {
-    return null;
+      snippets.push({
+        filePath: file.relPath,
+        language: ext || discipline.language.toLowerCase(),
+        code,
+        totalLines: allLines.length,
+        truncated,
+        githubUrl: `${BLOB_GITHUB_BASE}/${encoded}`,
+      });
+    } catch {
+      // ignore unreadable file
+    }
   }
+
+  return snippets;
+}
+
+function findPreviewImages(
+  discipline: Discipline,
+  rootDir: string,
+  readmeMarkdown: string
+): PreviewImage[] {
+  const candidates: Array<{ relPath: string; score: number }> = [];
+
+  const walk = (current: string, relBase: string, depth: number) => {
+    if (depth > 4 || candidates.length >= 40) return;
+    let items: fs.Dirent[];
+    try {
+      items = fs.readdirSync(current, { withFileTypes: true });
+    } catch {
+      return;
+    }
+
+    for (const item of items) {
+      const fullPath = path.join(current, item.name);
+      const relPath = relBase ? `${relBase}/${item.name}` : item.name;
+
+      if (item.isDirectory()) {
+        if (IGNORED_DIRS.has(item.name)) continue;
+        walk(fullPath, relPath, depth + 1);
+      } else if (item.isFile()) {
+        const ext = path.extname(item.name).toLowerCase();
+        if (!IMAGE_EXTENSIONS.has(ext)) continue;
+
+        const lower = item.name.toLowerCase();
+        // Skip tiny utility icons / splash assets unless nothing else exists
+        if (
+          lower.includes("favicon") ||
+          lower.includes("adaptive-icon") ||
+          lower === "icon.png" ||
+          lower.includes("icc") ||
+          lower.includes("srgb")
+        ) {
+          continue;
+        }
+
+        let size = 0;
+        try {
+          size = fs.statSync(fullPath).size;
+        } catch {
+          continue;
+        }
+        // Skip tiny images (< 3KB) or huge files (> 4MB)
+        if (size < 3_000 || size > 4_000_000) continue;
+
+        let score = 20 - depth * 5;
+        if (ext === ".gif") score += 12;
+        if (depth === 0) score += 15;
+        if (lower.includes("semaforo") || lower.includes("template")) score += 10;
+
+        candidates.push({ relPath, score });
+      }
+    }
+  };
+
+  walk(rootDir, "", 0);
+  candidates.sort((a, b) => b.score - a.score || a.relPath.localeCompare(b.relPath));
+
+  const seenNames = new Set<string>();
+  const images: PreviewImage[] = [];
+
+  for (const item of candidates) {
+    if (images.length >= 4) break;
+    const encoded = encodePathSegments(`${discipline.folderPath}/${item.relPath}`);
+    const url = `${RAW_GITHUB_BASE}/${encoded}`;
+
+    // Avoid duplicating an image that is already rendered directly in the README
+    if (readmeMarkdown.includes(url)) continue;
+
+    const baseName = path.basename(item.relPath).toLowerCase();
+    if (seenNames.has(baseName)) continue;
+    seenNames.add(baseName);
+
+    images.push({
+      filePath: item.relPath,
+      caption: formatImageCaption(item.relPath),
+      url,
+    });
+  }
+
+  return images;
 }
 
 export function getAllDisciplinePreviews(): Record<string, DisciplinePreviewData> {
@@ -280,12 +387,12 @@ export function getAllDisciplinePreviews(): Record<string, DisciplinePreviewData
         entries: [],
         totalFiles: 0,
         totalFolders: 0,
-        codeSnippet: null,
+        codeSnippets: [],
+        images: [],
       };
       continue;
     }
 
-    // Read README.md
     let readmeMarkdown = `# ${discipline.title}\n\n${discipline.description}`;
     const readmePath = path.join(dirPath, "README.md");
     if (fs.existsSync(readmePath)) {
@@ -297,7 +404,10 @@ export function getAllDisciplinePreviews(): Record<string, DisciplinePreviewData
       }
     }
 
-    // Read top-level entries
+    const codeSnippets = buildCodeSnippets(discipline, dirPath);
+    const snippetPathSet = new Set(codeSnippets.map((s) => s.filePath));
+    const images = findPreviewImages(discipline, dirPath, readmeMarkdown);
+
     let entries: PreviewFileEntry[] = [];
     try {
       const dirents = fs.readdirSync(dirPath, { withFileTypes: true });
@@ -325,6 +435,8 @@ export function getAllDisciplinePreviews(): Record<string, DisciplinePreviewData
             type: isDir ? "dir" : "file",
             size,
             githubUrl: `${isDir ? TREE_GITHUB_BASE : BLOB_GITHUB_BASE}/${encoded}`,
+            previewFilePath:
+              !isDir && snippetPathSet.has(item.name) ? item.name : undefined,
           };
         })
         .sort((a, b) => {
@@ -336,14 +448,14 @@ export function getAllDisciplinePreviews(): Record<string, DisciplinePreviewData
     }
 
     const stats = countTreeStats(dirPath);
-    const codeSnippet = buildCodeSnippet(discipline, dirPath);
 
     result[discipline.id] = {
       readmeMarkdown,
       entries,
       totalFiles: stats.files,
       totalFolders: stats.folders,
-      codeSnippet,
+      codeSnippets,
+      images,
     };
   }
 

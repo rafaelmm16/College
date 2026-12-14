@@ -6,6 +6,7 @@ import {
   Eye,
   FileCode2,
   FolderGit2,
+  ImageIcon,
   Layers,
   LayoutGrid,
   Search,
@@ -91,25 +92,39 @@ function DisciplineCard({
         </p>
 
         {preview && preview.totalFiles > 0 && (
-          <button
-            type="button"
-            onClick={() => onPreview(discipline)}
-            className="mt-3.5 inline-flex max-w-full items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50/90 px-2.5 py-1 font-mono text-[11px] text-slate-500 transition hover:border-cyan-300 hover:bg-cyan-50/60 hover:text-cyan-800 dark:border-slate-800 dark:bg-slate-950/70 dark:text-slate-400 dark:hover:border-cyan-500/40 dark:hover:bg-cyan-950/40 dark:hover:text-cyan-200"
-          >
-            <FileCode2 className="h-3.5 w-3.5 shrink-0 text-cyan-600 dark:text-cyan-400" />
-            <span className="shrink-0">
-              {preview.totalFiles}{" "}
-              {preview.totalFiles === 1 ? "arquivo" : "arquivos"}
-            </span>
-            {preview.codeSnippet && (
-              <>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
-                <span className="truncate text-slate-600 dark:text-slate-300">
-                  {preview.codeSnippet.filePath.split("/").pop()}
-                </span>
-              </>
+          <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => onPreview(discipline)}
+              className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50/90 px-2.5 py-1 font-mono text-[11px] text-slate-500 transition hover:border-cyan-300 hover:bg-cyan-50/60 hover:text-cyan-800 dark:border-slate-800 dark:bg-slate-950/70 dark:text-slate-400 dark:hover:border-cyan-500/40 dark:hover:bg-cyan-950/40 dark:hover:text-cyan-200"
+            >
+              <FileCode2 className="h-3.5 w-3.5 shrink-0 text-cyan-600 dark:text-cyan-400" />
+              <span className="shrink-0">
+                {preview.totalFiles}{" "}
+                {preview.totalFiles === 1 ? "arquivo" : "arquivos"}
+              </span>
+              {preview.codeSnippets[0] && (
+                <>
+                  <span className="text-slate-300 dark:text-slate-700">•</span>
+                  <span className="truncate text-slate-600 dark:text-slate-300">
+                    {preview.codeSnippets[0].filePath.split("/").pop()}
+                  </span>
+                </>
+              )}
+            </button>
+
+            {preview.images.length > 0 && (
+              <button
+                type="button"
+                onClick={() => onPreview(discipline)}
+                title="Contém imagens na pré-visualização"
+                className="inline-flex items-center gap-1 rounded-lg border border-emerald-200/80 bg-emerald-50/70 px-2 py-1 font-mono text-[11px] text-emerald-700 transition hover:bg-emerald-100/80 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20"
+              >
+                <ImageIcon className="h-3 w-3" />
+                {preview.images.length}
+              </button>
             )}
-          </button>
+          </div>
         )}
 
         <div className="mt-4 flex flex-wrap gap-1.5">
@@ -162,19 +177,25 @@ function DisciplineCard({
 
 interface DisciplineCatalogProps {
   previews: Record<string, DisciplinePreviewData>;
+  selectedLanguage: string;
+  onSelectLanguage: (language: string) => void;
+  previewDisciplineId: string | null;
+  onSelectPreview: (id: string | null) => void;
 }
 
-export function DisciplineCatalog({ previews }: DisciplineCatalogProps) {
+export function DisciplineCatalog({
+  previews,
+  selectedLanguage,
+  onSelectLanguage,
+  previewDisciplineId,
+  onSelectPreview,
+}: DisciplineCatalogProps) {
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<CategoryId | "all">(
     "all"
   );
-  const [selectedLanguage, setSelectedLanguage] = useState<string>("all");
   const [sortBy, setSortBy] = useState<SortOption>("recent");
   const [viewMode, setViewMode] = useState<ViewMode>("grouped");
-  const [previewDisciplineId, setPreviewDisciplineId] = useState<string | null>(
-    null
-  );
 
   const languages = useMemo(() => getLanguageStats(), []);
 
@@ -228,11 +249,11 @@ export function DisciplineCatalog({ previews }: DisciplineCatalogProps) {
       : DISCIPLINES.find((d) => d.id === previewDisciplineId) ?? null;
 
   const handleOpenPreview = (discipline: Discipline) => {
-    setPreviewDisciplineId(discipline.id);
+    onSelectPreview(discipline.id);
   };
 
   const handleClosePreview = () => {
-    setPreviewDisciplineId(null);
+    onSelectPreview(null);
   };
 
   const handlePreviousPreview = () => {
@@ -240,13 +261,13 @@ export function DisciplineCatalog({ previews }: DisciplineCatalogProps) {
     const prevIdx =
       (activePreviewIndex - 1 + orderedForNavigation.length) %
       orderedForNavigation.length;
-    setPreviewDisciplineId(orderedForNavigation[prevIdx].id);
+    onSelectPreview(orderedForNavigation[prevIdx].id);
   };
 
   const handleNextPreview = () => {
     if (orderedForNavigation.length <= 1 || activePreviewIndex < 0) return;
     const nextIdx = (activePreviewIndex + 1) % orderedForNavigation.length;
-    setPreviewDisciplineId(orderedForNavigation[nextIdx].id);
+    onSelectPreview(orderedForNavigation[nextIdx].id);
   };
 
   const hasActiveFilters =
@@ -257,7 +278,7 @@ export function DisciplineCatalog({ previews }: DisciplineCatalogProps) {
   const resetFilters = () => {
     setSearch("");
     setSelectedCategory("all");
-    setSelectedLanguage("all");
+    onSelectLanguage("all");
   };
 
   return (
@@ -335,7 +356,7 @@ export function DisciplineCatalog({ previews }: DisciplineCatalogProps) {
           <div className="flex flex-wrap items-center gap-2">
             <select
               value={selectedLanguage}
-              onChange={(e) => setSelectedLanguage(e.target.value)}
+              onChange={(e) => onSelectLanguage(e.target.value)}
               aria-label="Filtrar por linguagem"
               className="rounded-xl border border-slate-200 bg-slate-50/90 px-3.5 py-2.5 text-sm font-medium text-slate-700 transition focus:border-cyan-500 focus:bg-white focus:outline-none dark:border-slate-800 dark:bg-[#060b14] dark:text-slate-200 dark:focus:border-cyan-400"
             >

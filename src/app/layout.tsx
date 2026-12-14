@@ -15,9 +15,38 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://rafaelmm16.github.io/College/"),
   title: "Disciplinas da Faculdade | Rafael Merlo",
   description:
-    "Portfólio acadêmico organizado com 19 repositórios de disciplinas, projetos integradores e estudos realizados durante a graduação em Sistemas de Informação.",
+    "Portfólio acadêmico organizado com 19 repositórios de disciplinas, pré-visualização de código, projetos integradores e estudos realizados durante a graduação em Sistemas de Informação.",
+  keywords: [
+    "Sistemas de Informação",
+    "Portfólio Acadêmico",
+    "Rafael Merlo",
+    "Disciplinas",
+    "Estrutura de Dados",
+    "Compiladores",
+    "TypeScript",
+    "C",
+    "Python",
+    "Java",
+  ],
+  authors: [{ name: "Rafael Merlo", url: "https://github.com/rafaelmm16" }],
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    url: "https://rafaelmm16.github.io/College/",
+    siteName: "Disciplinas da Faculdade | Rafael Merlo",
+    title: "Disciplinas da Faculdade | Rafael Merlo",
+    description:
+      "Acervo interativo com 19 repositórios da graduação em Sistemas de Informação, incluindo pré-visualização de README, arquivos e código-fonte.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Disciplinas da Faculdade | Rafael Merlo",
+    description:
+      "Portfólio acadêmico com 19 repositórios de disciplinas da graduação em Sistemas de Informação.",
+  },
 };
 
 const themeInitScript = `

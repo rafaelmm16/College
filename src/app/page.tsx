@@ -1,8 +1,7 @@
-import { DisciplineCatalog } from "@/components/DisciplineCatalog";
+import { BackToTop } from "@/components/BackToTop";
 import { Footer } from "@/components/Footer";
-import { Hero } from "@/components/Hero";
-import { LanguageBreakdown } from "@/components/LanguageBreakdown";
 import { Navbar } from "@/components/Navbar";
+import { PortfolioShell } from "@/components/PortfolioShell";
 import { getAllDisciplinePreviews } from "@/lib/discipline-previews";
 
 export default function HomePage() {
@@ -12,11 +11,10 @@ export default function HomePage() {
     <div className="flex min-h-screen flex-col">
       <Navbar />
       <main className="flex-1">
-        <Hero />
-        <DisciplineCatalog previews={previews} />
-        <LanguageBreakdown />
+        <PortfolioShell previews={previews} />
       </main>
       <Footer />
+      <BackToTop />
     </div>
   );
 }

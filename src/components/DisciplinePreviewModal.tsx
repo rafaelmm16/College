@@ -9,11 +9,14 @@ import {
   Code2,
   Copy,
   ExternalLink,
+  Eye,
   FileCode2,
   FileText,
   Folder,
   FolderGit2,
   FolderTree,
+  ImageIcon,
+  Link2,
   Star,
   X,
 } from "lucide-react";
@@ -23,6 +26,7 @@ import {
   getCategoryInfo,
 } from "@/data/disciplines";
 import type { DisciplinePreviewData } from "@/lib/discipline-previews";
+import { tokenizeCodeLine } from "@/lib/syntax-highlight";
 
 type PreviewTab = "readme" | "files" | "code";
 
@@ -37,7 +41,6 @@ interface DisciplinePreviewModalProps {
 }
 
 function renderInlineMarkdown(text: string): ReactNode[] {
-  // Tokenize inline code, images, links, bold, and italic
   const pattern =
     /(`[^`]+`)|(!\[[^\]]*\]\([^)]+\))|(\[[^\]]+\]\([^)]+\))|(\*\*[^*]+\*\*)|(\*[^*]+\*)/g;
   const parts: ReactNode[] = [];
@@ -131,7 +134,6 @@ function MarkdownPreview({ markdown }: { markdown: string }) {
       continue;
     }
 
-    // Fenced code block
     if (trimmed.startsWith("```")) {
       const lang = trimmed.slice(3).trim();
       const codeLines: string[] = [];
@@ -140,7 +142,7 @@ function MarkdownPreview({ markdown }: { markdown: string }) {
         codeLines.push(lines[i]);
         i++;
       }
-      i++; // skip closing fence
+      i++;
       blocks.push(
         <div
           key={blockKey++}
@@ -159,7 +161,6 @@ function MarkdownPreview({ markdown }: { markdown: string }) {
       continue;
     }
 
-    // Headings
     if (trimmed.startsWith("### ")) {
       blocks.push(
         <h4
@@ -185,12 +186,10 @@ function MarkdownPreview({ markdown }: { markdown: string }) {
       continue;
     }
     if (trimmed.startsWith("# ")) {
-      // Skip duplicate top-level H1 since the modal header already shows the title
       i++;
       continue;
     }
 
-    // Blockquote
     if (trimmed.startsWith("> ")) {
       const quoteLines: string[] = [];
       while (i < lines.length && lines[i].trim().startsWith("> ")) {
@@ -213,7 +212,6 @@ function MarkdownPreview({ markdown }: { markdown: string }) {
       continue;
     }
 
-    // Unordered list
     if (/^[-*]\s+/.test(trimmed)) {
       const items: string[] = [];
       while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
@@ -233,7 +231,6 @@ function MarkdownPreview({ markdown }: { markdown: string }) {
       continue;
     }
 
-    // Ordered list
     if (/^\d+\.\s+/.test(trimmed)) {
       const items: string[] = [];
       while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
@@ -253,7 +250,6 @@ function MarkdownPreview({ markdown }: { markdown: string }) {
       continue;
     }
 
-    // Standalone image line
     if (/^!\[[^\]]*\]\([^)]+\)$/.test(trimmed)) {
       blocks.push(
         <div key={blockKey++} className="my-3 flex justify-center">
@@ -264,7 +260,6 @@ function MarkdownPreview({ markdown }: { markdown: string }) {
       continue;
     }
 
-    // Paragraph
     const paragraphLines: string[] = [];
     while (
       i < lines.length &&
@@ -301,12 +296,15 @@ export function DisciplinePreviewModal({
   totalCount,
 }: DisciplinePreviewModalProps) {
   const [activeTab, setActiveTab] = useState<PreviewTab>("readme");
-  const [copied, setCopied] = useState(false);
+  const [selectedSnippetIdx, setSelectedSnippetIdx] = useState(0);
+  const [copiedCode, setCopiedCode] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
 
-  // Keyboard shortcuts + body scroll lock
+  // Keyboard shortcuts, body scroll lock, and focus restoration
   useEffect(() => {
     if (!discipline) return;
 
+    const previouslyFocused = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
@@ -324,6 +322,7 @@ export function DisciplinePreviewModal({
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
+      previouslyFocused?.focus?.();
     };
   }, [discipline, onClose, onPrevious, onNext]);
 
@@ -331,31 +330,51 @@ export function DisciplinePreviewModal({
 
   const category = getCategoryInfo(discipline.category);
   const langColor = LANGUAGE_COLORS[discipline.language] ?? "#64748b";
-  const codeLines = preview.codeSnippet
-    ? preview.codeSnippet.code.split("\n")
-    : [];
+  const snippets = preview.codeSnippets;
+  const activeSnippet = snippets[selectedSnippetIdx] ?? snippets[0] ?? null;
+  const codeLines = activeSnippet ? activeSnippet.code.split("\n") : [];
 
   const handleCopyCode = async () => {
-    if (!preview.codeSnippet) return;
+    if (!activeSnippet) return;
     try {
-      await navigator.clipboard.writeText(preview.codeSnippet.code);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      await navigator.clipboard.writeText(activeSnippet.code);
+      setCopiedCode(true);
+      setTimeout(() => setCopiedCode(false), 2000);
     } catch {
       // ignore clipboard errors
     }
   };
 
+  const handleCopyShareLink = async () => {
+    try {
+      const shareUrl = `${window.location.origin}${window.location.pathname}#preview=${discipline.id}`;
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
+  const handleOpenFileInCodeTab = (filePath: string) => {
+    const idx = snippets.findIndex((s) => s.filePath === filePath);
+    if (idx !== -1) {
+      setSelectedSnippetIdx(idx);
+      setCopiedCode(false);
+      setActiveTab("code");
+    }
+  };
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-xs sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-3 backdrop-blur-xs sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="preview-modal-title"
       onClick={onClose}
     >
       <div
-        className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-[#0b1322]"
+        className="animate-modal-in flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-[#0b1322]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -397,14 +416,35 @@ export function DisciplinePreviewModal({
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Fechar pré-visualização"
-              className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-200/70 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-            >
-              <X className="h-5 w-5" />
-            </button>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={handleCopyShareLink}
+                title="Copiar link direto para esta pré-visualização"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/90 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:border-cyan-300 hover:text-cyan-800 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:border-cyan-500/50 dark:hover:text-cyan-300"
+              >
+                {copiedLink ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-500" />
+                    <span className="hidden sm:inline">Link copiado</span>
+                  </>
+                ) : (
+                  <>
+                    <Link2 className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">Compartilhar</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Fechar pré-visualização"
+                className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-200/70 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
           </div>
 
           {/* Tabs */}
@@ -445,7 +485,7 @@ export function DisciplinePreviewModal({
                 </span>
               </button>
 
-              {preview.codeSnippet && (
+              {snippets.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setActiveTab("code")}
@@ -457,6 +497,17 @@ export function DisciplinePreviewModal({
                 >
                   <Code2 className="h-3.5 w-3.5" />
                   Código
+                  {snippets.length > 1 && (
+                    <span
+                      className={`rounded-full px-1.5 py-0.2 font-mono text-[10px] ${
+                        activeTab === "code"
+                          ? "bg-white/20 text-white"
+                          : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                      }`}
+                    >
+                      {snippets.length}
+                    </span>
+                  )}
                 </button>
               )}
             </div>
@@ -485,6 +536,43 @@ export function DisciplinePreviewModal({
             <div>
               <MarkdownPreview markdown={preview.readmeMarkdown} />
 
+              {/* Visual Gallery when discipline has additional images */}
+              {preview.images.length > 0 && (
+                <div className="mt-6 border-t border-slate-100 pt-5 dark:border-slate-800">
+                  <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-cyan-700 dark:text-cyan-400">
+                    <ImageIcon className="h-4 w-4" />
+                    <span>Imagens do Repositório</span>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {preview.images.map((img) => (
+                      <a
+                        key={img.filePath}
+                        href={img.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group overflow-hidden rounded-xl border border-slate-200 bg-slate-50 transition hover:border-cyan-400 dark:border-slate-800 dark:bg-[#060b14] dark:hover:border-cyan-500/60"
+                      >
+                        <div className="flex h-40 items-center justify-center overflow-hidden bg-slate-100/70 p-2 dark:bg-slate-950">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={img.url}
+                            alt={img.caption}
+                            loading="lazy"
+                            className="max-h-full max-w-full rounded-lg object-contain transition duration-200 group-hover:scale-[1.03]"
+                          />
+                        </div>
+                        <div className="flex items-center justify-between gap-2 border-t border-slate-200/70 px-3 py-2 dark:border-slate-800">
+                          <span className="truncate font-mono text-[11px] text-slate-600 dark:text-slate-300">
+                            {img.caption}
+                          </span>
+                          <ExternalLink className="h-3 w-3 shrink-0 text-slate-400 group-hover:text-cyan-600 dark:group-hover:text-cyan-400" />
+                        </div>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="mt-6 flex flex-wrap gap-1.5 border-t border-slate-100 pt-4 dark:border-slate-800">
                 {discipline.topics.map((topic) => (
                   <span
@@ -505,7 +593,7 @@ export function DisciplinePreviewModal({
                 <code className="font-mono text-slate-700 dark:text-slate-300">
                   {discipline.repoName}/
                 </code>
-                . Clique em qualquer item para abrir diretamente no GitHub.
+                . Arquivos com prévia podem ser abertos direto na aba Código.
               </p>
 
               {preview.entries.length === 0 ? (
@@ -515,32 +603,57 @@ export function DisciplinePreviewModal({
               ) : (
                 <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 dark:divide-slate-800 dark:border-slate-800">
                   {preview.entries.map((entry) => (
-                    <li key={entry.name}>
+                    <li
+                      key={entry.name}
+                      className="flex items-center justify-between gap-3 bg-white px-4 py-2.5 text-sm transition hover:bg-cyan-50/40 dark:bg-[#0b1322] dark:hover:bg-slate-800/60"
+                    >
                       <a
                         href={entry.githubUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center justify-between gap-3 bg-white px-4 py-2.5 text-sm transition hover:bg-cyan-50/50 dark:bg-[#0b1322] dark:hover:bg-slate-800/70"
+                        className="flex min-w-0 flex-1 items-center gap-2.5"
                       >
-                        <span className="flex min-w-0 items-center gap-2.5">
-                          {entry.type === "dir" ? (
-                            <Folder className="h-4 w-4 shrink-0 text-cyan-600 dark:text-cyan-400" />
-                          ) : entry.name.endsWith(".md") ? (
-                            <FileText className="h-4 w-4 shrink-0 text-slate-400" />
-                          ) : (
-                            <FileCode2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                          )}
-                          <span className="truncate font-mono text-xs font-medium text-slate-800 dark:text-slate-200">
-                            {entry.name}
-                            {entry.type === "dir" ? "/" : ""}
-                          </span>
-                        </span>
-
-                        <span className="flex shrink-0 items-center gap-2 font-mono text-[11px] text-slate-400">
-                          {entry.size && <span>{entry.size}</span>}
-                          <ExternalLink className="h-3 w-3 opacity-60" />
+                        {entry.type === "dir" ? (
+                          <Folder className="h-4 w-4 shrink-0 text-cyan-600 dark:text-cyan-400" />
+                        ) : entry.name.endsWith(".md") ? (
+                          <FileText className="h-4 w-4 shrink-0 text-slate-400" />
+                        ) : (
+                          <FileCode2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                        )}
+                        <span className="truncate font-mono text-xs font-medium text-slate-800 hover:text-cyan-700 dark:text-slate-200 dark:hover:text-cyan-300">
+                          {entry.name}
+                          {entry.type === "dir" ? "/" : ""}
                         </span>
                       </a>
+
+                      <div className="flex shrink-0 items-center gap-2">
+                        {entry.previewFilePath && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleOpenFileInCodeTab(entry.previewFilePath!)
+                            }
+                            className="inline-flex items-center gap-1 rounded-md border border-cyan-200 bg-cyan-50 px-2 py-0.5 text-[11px] font-semibold text-cyan-800 transition hover:bg-cyan-100 dark:border-cyan-500/30 dark:bg-cyan-500/15 dark:text-cyan-300 dark:hover:bg-cyan-500/25"
+                          >
+                            <Eye className="h-3 w-3" />
+                            Ver código
+                          </button>
+                        )}
+                        {entry.size && (
+                          <span className="font-mono text-[11px] text-slate-400">
+                            {entry.size}
+                          </span>
+                        )}
+                        <a
+                          href={entry.githubUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Abrir ${entry.name} no GitHub`}
+                          className="text-slate-400 transition hover:text-cyan-600 dark:hover:text-cyan-400"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -548,16 +661,45 @@ export function DisciplinePreviewModal({
             </div>
           )}
 
-          {activeTab === "code" && preview.codeSnippet && (
+          {activeTab === "code" && activeSnippet && (
             <div>
+              {/* Multi-file switcher */}
+              {snippets.length > 1 && (
+                <div className="mb-3 flex flex-wrap gap-1.5">
+                  {snippets.map((snippet, idx) => {
+                    const isSelected = idx === selectedSnippetIdx;
+                    const shortName = snippet.filePath.split("/").pop();
+                    return (
+                      <button
+                        key={snippet.filePath}
+                        type="button"
+                        onClick={() => {
+                          setSelectedSnippetIdx(idx);
+                          setCopiedCode(false);
+                        }}
+                        title={snippet.filePath}
+                        className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-[11px] font-medium transition ${
+                          isSelected
+                            ? "border-cyan-500/60 bg-cyan-50 text-cyan-900 dark:border-cyan-400/50 dark:bg-cyan-500/15 dark:text-cyan-200"
+                            : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-slate-800 dark:bg-[#060b14] dark:text-slate-400 dark:hover:border-slate-700 dark:hover:text-slate-200"
+                        }`}
+                      >
+                        <FileCode2 className="h-3 w-3 shrink-0" />
+                        <span className="max-w-[160px] truncate">{shortName}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2">
                   <FileCode2 className="h-4 w-4 shrink-0 text-cyan-600 dark:text-cyan-400" />
                   <span className="truncate font-mono text-xs font-semibold text-slate-800 dark:text-slate-200">
-                    {preview.codeSnippet.filePath}
+                    {activeSnippet.filePath}
                   </span>
                   <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-500 dark:bg-slate-800 dark:text-slate-400">
-                    {preview.codeSnippet.totalLines} linhas
+                    {activeSnippet.totalLines} linhas
                   </span>
                 </div>
 
@@ -567,7 +709,7 @@ export function DisciplinePreviewModal({
                     onClick={handleCopyCode}
                     className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                   >
-                    {copied ? (
+                    {copiedCode ? (
                       <>
                         <Check className="h-3.5 w-3.5 text-emerald-500" />
                         Copiado
@@ -581,7 +723,7 @@ export function DisciplinePreviewModal({
                   </button>
 
                   <a
-                    href={preview.codeSnippet.githubUrl}
+                    href={activeSnippet.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-cyan-700 transition hover:bg-cyan-50 dark:border-slate-700 dark:bg-slate-800 dark:text-cyan-400 dark:hover:bg-slate-700"
@@ -592,30 +734,58 @@ export function DisciplinePreviewModal({
                 </div>
               </div>
 
-              <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-950 dark:border-slate-800">
-                <div className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-slate-100">
+              <div className="overflow-hidden rounded-xl border border-slate-200 bg-[#050a12] dark:border-slate-800">
+                <div className="flex items-center justify-between border-b border-slate-800/80 bg-[#08101c] px-4 py-2">
+                  <div className="flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-full bg-rose-500/70" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-amber-400/70" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/70" />
+                  </div>
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                    {activeSnippet.language}
+                  </span>
+                </div>
+
+                <div className="overflow-x-auto p-4 font-mono text-xs leading-relaxed">
                   <table className="w-full border-collapse">
                     <tbody>
-                      {codeLines.map((line, idx) => (
-                        <tr key={idx}>
-                          <td className="w-10 select-none pr-4 text-right align-top text-slate-500">
-                            {idx + 1}
-                          </td>
-                          <td className="whitespace-pre text-slate-100">
-                            {line || " "}
-                          </td>
-                        </tr>
-                      ))}
+                      {codeLines.map((line, idx) => {
+                        const tokens = tokenizeCodeLine(
+                          line,
+                          activeSnippet.language
+                        );
+                        return (
+                          <tr key={idx}>
+                            <td className="w-10 select-none pr-4 text-right align-top text-slate-600">
+                              {idx + 1}
+                            </td>
+                            <td className="whitespace-pre">
+                              {tokens.length === 0 ? (
+                                " "
+                              ) : (
+                                tokens.map((token, tIdx) => (
+                                  <span
+                                    key={tIdx}
+                                    className={token.className ?? "text-slate-100"}
+                                  >
+                                    {token.text}
+                                  </span>
+                                ))
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
 
-                {preview.codeSnippet.truncated && (
-                  <div className="border-t border-slate-800 bg-slate-900/90 px-4 py-2 text-center text-xs text-slate-400">
+                {activeSnippet.truncated && (
+                  <div className="border-t border-slate-800 bg-[#08101c] px-4 py-2 text-center text-xs text-slate-400">
                     Exibindo as primeiras {codeLines.length} de{" "}
-                    {preview.codeSnippet.totalLines} linhas —{" "}
+                    {activeSnippet.totalLines} linhas —{" "}
                     <a
-                      href={preview.codeSnippet.githubUrl}
+                      href={activeSnippet.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="font-medium text-cyan-400 hover:underline"

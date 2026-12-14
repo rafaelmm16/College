@@ -1,3 +1,5 @@
+"use client";
+
 import {
   ArrowDown,
   BookOpen,
@@ -14,7 +16,11 @@ import {
   getLanguageStats,
 } from "@/data/disciplines";
 
-export function Hero() {
+interface HeroProps {
+  onSelectLanguage?: (language: string) => void;
+}
+
+export function Hero({ onSelectLanguage }: HeroProps) {
   const languageStats = getLanguageStats();
   const topLanguages = languageStats.slice(0, 5);
   const years = DISCIPLINES.map((d) => d.year);
@@ -140,9 +146,12 @@ export function Hero() {
               </div>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {topLanguages.map((lang) => (
-                  <span
+                  <button
                     key={lang.language}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+                    type="button"
+                    onClick={() => onSelectLanguage?.(lang.language)}
+                    title={`Filtrar disciplinas em ${lang.language}`}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-cyan-400 hover:bg-cyan-50/70 hover:text-cyan-800 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-cyan-500/60 dark:hover:bg-cyan-950/50 dark:hover:text-cyan-200"
                   >
                     <span
                       className="h-2 w-2 rounded-full"
@@ -152,7 +161,7 @@ export function Hero() {
                     <span className="font-mono text-[10px] text-slate-400 dark:text-slate-500">
                       {lang.count}
                     </span>
-                  </span>
+                  </button>
                 ))}
               </div>
             </div>
