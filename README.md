@@ -4,6 +4,8 @@ Monorepositório + site em **Next.js** e **Tailwind CSS** que reúne, em um úni
 
 🌐 **Site no GitHub Pages:** [https://rafaelmm16.github.io/College/](https://rafaelmm16.github.io/College/)
 
+[![Prévia do site College — Disciplinas da Faculdade](./docs/preview.png)](https://rafaelmm16.github.io/College/)
+
 ## ✨ O que este repositório contém
 
 - **Site em Next.js + Tailwind CSS** (`src/`): vitrine interativa com busca em tempo real, filtros por área e linguagem, ordenação, alternância de visualização, distribuição de linguagens e linha do tempo acadêmica.
@@ -63,6 +65,8 @@ college/
 │   ├── estruturas-de-dados-e-teoria/
 │   ├── web-mobile-e-ihc/
 │   └── projetos-integradores-e-sistemas/
+├── docs/
+│   └── preview.png
 ├── src/
 │   ├── app/
 │   │   ├── globals.css
